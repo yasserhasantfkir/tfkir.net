@@ -502,7 +502,7 @@ strong, b { font-weight: 600; color: var(--text); }
 }
 
 @media print {
-  .site-header, .site-footer, .hero__portrait, .to-top, .now-cloud, .now-dialog { display: none !important; }
+  .site-header, .site-footer, .hero__portrait, .to-top, .now-clouds, .now-cloud, .now-dialog { display: none !important; }
   body { background: #fff; color: #000; }
   body::before, body::after { display: none; }
 }

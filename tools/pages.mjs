@@ -575,7 +575,18 @@ export function linksPage() {
         .map((l) => {
           const href = l.url || "#todo";
           const dead = !l.url;
-          const copy = l.url && /^https?:/i.test(l.url) ? `data-copy="${esc(l.url)}"` : "";
+          let copyAttr = "";
+          if (l.url) {
+            if (/^mailto:/i.test(l.url)) {
+              copyAttr = `data-copy="${esc(l.url.replace(/^mailto:/i, ""))}"`;
+            } else if (/^https?:/i.test(l.url)) {
+              copyAttr = `data-copy="${esc(l.url)}"`;
+            } else if (l.url.startsWith("/")) {
+              copyAttr = `data-copy="${esc(site.origin + l.url)}" data-copy-href="true"`;
+            } else {
+              copyAttr = `data-copy="${esc(l.url)}"`;
+            }
+          }
           return `<div class="hub__row"${dead ? ' data-todo="true"' : ""}>
             <span class="hub__ico">${icon(l.icon)}</span>
             <div>
@@ -587,7 +598,7 @@ export function linksPage() {
                 dead
                   ? `<span class="tag" title="قيد الإضافة">${icon("pen")} يُضاف لاحقًا</span>`
                   : `<a class="hub__act" href="${href}" aria-label="فتح ${esc(l.name)}"${/^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : ""}>${icon("external")}</a>
-                 <button class="hub__act" type="button" ${copy} aria-label="نسخ رابط ${esc(l.name)}">${icon("copy")}</button>`
+                 <button class="hub__act" type="button" ${copyAttr} aria-label="نسخ رابط ${esc(l.name)}">${icon("copy")}</button>`
               }
             </div>
           </div>`;
@@ -647,10 +658,11 @@ export function linksPage() {
 export function contactPage() {
   const subjects = [
     "رسالة عامة",
+    "التسجيل في دورة الاضطرابات السيكوسوماتية",
+    "طلب خدمة التواصل الطبي المفتوح",
     "طلب محاضرة أو ورشة",
     "مقترح مشروع أو فكرة",
     "اقتراح مصدر لصفحة الروابط",
-    "طلب توضيحي حول مقال",
     "إعلام وتعاون",
   ]
     .map((s) => `<option value="${esc(s)}">${esc(s)}</option>`)

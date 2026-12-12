@@ -28,20 +28,22 @@ export const now = {
   items: [
     {
       id: "psychosomatic",
+      tone: "amber",
       title: "دورة الاضطرابات السيكوسوماتية",
       shortTitle: "الدورة",
       desc: "الدورة التي يحتاجها كل إنسان وأسرة في هذا العصر، للتخلص من المخاوف المفرطة من الأمراض.",
       meta: ["تسجيل مفتوح", "حجز مسبق", "عن بُعد"],
-      href: "/contact",
+      href: "/contact?type=course",
       cta: "سجّل في الدورة",
     },
     {
       id: "open-medical",
+      tone: "medical",
       title: "التواصل الطبي المفتوح",
       shortTitle: "التواصل الطبي",
       desc: "أول خدمة إبداعية على مستوى العالم، تقدّم الدعم العلمي والنفسي لضمان السيطرة على الأمراض.",
       meta: [],
-      href: "/contact",
+      href: "/contact?type=medical",
       cta: "اطلب الخدمة",
       icon: "stethoscope",
     },
@@ -191,7 +193,6 @@ export const footer = {
         { label: "الرئيسية", href: "/" },
         { label: "عن الدكتور", href: "/about" },
         { label: "التفكير الطبي", href: "/thinking" },
-        { label: "المحاضرات", href: "/talks" },
       ],
     },
     {

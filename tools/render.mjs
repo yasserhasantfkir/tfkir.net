@@ -26,15 +26,33 @@ const nowItems = now.items || [];
 const brandMark = (extra = "") =>
   `<span class="brand__mark${extra ? ` ${extra}` : ""}" aria-hidden="true"><img class="brand__mark-img" src="/assets/img/logo-mark-sm.png" alt="" width="44" height="44" decoding="async" data-no-translate></span>`;
 
+const nowTone = (item, i) => item.tone || (i === 0 ? "amber" : "medical");
+
 function nowClouds() {
   if (!nowItems.length) return "";
   const buttons = nowItems
     .map((item, i) => {
       const iconName = item.icon || (i === 0 ? "spark" : "stethoscope");
-      return `<button class="now-trigger" type="button" data-now-open data-now-target="now-dialog-${i}" aria-haspopup="dialog" aria-label="${esc(item.title)}" title="${esc(item.title)}">
-  ${icon(iconName)}
-  <span class="now-trigger__label">${esc(item.title)}</span>
-</button>`;
+      const tone = nowTone(item, i);
+      return `<div class="now-orb" style="--orb-i:${i}">
+  <button class="now-trigger" type="button" data-now-open data-now-target="now-dialog-${i}" data-now-tone="${esc(tone)}" aria-haspopup="dialog" aria-label="${esc(item.title)}" title="${esc(item.title)}">
+    <span class="now-trigger__aura" aria-hidden="true"></span>
+    <span class="now-trigger__ripple now-trigger__ripple--1" aria-hidden="true"></span>
+    <span class="now-trigger__ripple now-trigger__ripple--2" aria-hidden="true"></span>
+    <span class="now-trigger__rim" aria-hidden="true"></span>
+    <span class="now-trigger__shock" aria-hidden="true"></span>
+    <span class="now-trigger__disc">
+      <span class="now-trigger__sheen" aria-hidden="true"></span>
+      <span class="now-trigger__status" aria-hidden="true"><span class="now-live-dot"></span></span>
+      <span class="now-trigger__icon" aria-hidden="true">${icon(iconName)}</span>
+      <span class="now-trigger__label">${esc(item.title)}</span>
+      <span class="now-trigger__hint">
+        <span>${esc(now.detail)}</span>
+        ${icon("arrowRight", "now-trigger__arrow")}
+      </span>
+    </span>
+  </button>
+</div>`;
     })
     .join("\n");
 
@@ -46,16 +64,44 @@ ${buttons}
 function nowDialogs() {
   return nowItems
     .map((item, i) => {
-      const meta = (item.meta || []).map((m) => `<li>${esc(m)}</li>`).join("");
-      return `<dialog class="now-dialog" id="now-dialog-${i}" aria-labelledby="now-dialog-title-${i}">
+      const iconName = item.icon || (i === 0 ? "spark" : "stethoscope");
+      const tone = nowTone(item, i);
+      const meta = (item.meta || [])
+        .map(
+          (m, idx) =>
+            `<li style="--mi:${idx}"><span class="now-dialog__meta-ico" aria-hidden="true">${icon("check")}</span><span>${esc(m)}</span></li>`
+        )
+        .join("");
+      const modules = (item.modules || [])
+        .map(
+          (mod, idx) => `<div class="now-dialog__module" style="--mi:${idx}">
+        <span class="now-dialog__module-num" aria-hidden="true">${String(idx + 1).padStart(2, "0")}</span>
+        <div class="now-dialog__module-body">
+          <h3 class="now-dialog__module-title">${esc(mod.title)}</h3>
+          ${mod.desc ? `<p class="now-dialog__module-desc">${esc(mod.desc)}</p>` : ""}
+        </div>
+      </div>`
+        )
+        .join("");
+      return `<dialog class="now-dialog" id="now-dialog-${i}" data-now-tone="${esc(tone)}" aria-labelledby="now-dialog-title-${i}">
   <div class="now-dialog__panel">
+    <span class="now-dialog__beam" aria-hidden="true"></span>
+    <span class="now-dialog__glow" aria-hidden="true"></span>
     <button class="now-dialog__close" type="button" data-now-close aria-label="${esc(now.close)}"></button>
-    <span class="now-dialog__eyebrow">${esc(now.dialogEyebrow)}</span>
+    <div class="now-dialog__head">
+      <span class="now-dialog__badge-icon" aria-hidden="true">${icon(iconName)}</span>
+      <span class="now-dialog__eyebrow">
+        <span class="now-live-dot" aria-hidden="true"></span>
+        <span>${esc(now.dialogEyebrow)}</span>
+      </span>
+    </div>
     <h2 class="now-dialog__title" id="now-dialog-title-${i}">${esc(item.title)}</h2>
     <p class="now-dialog__lead">${esc(item.desc)}</p>
     ${meta ? `<ul class="now-dialog__meta">${meta}</ul>` : ""}
+    ${modules ? `<div class="now-dialog__modules">${modules}</div>` : ""}
     <div class="now-dialog__actions">
-      <a class="btn btn--primary" href="${esc(item.href)}">${esc(item.cta)}</a>
+      <a class="btn btn--lg now-dialog__cta" href="${esc(item.href)}"><span>${esc(item.cta)}</span>${icon("arrowRight", "now-dialog__cta-arrow")}</a>
+      <button class="btn btn--ghost now-dialog__dismiss" type="button" data-now-close><span>${esc(now.close)}</span></button>
     </div>
   </div>
 </dialog>`;
@@ -70,7 +116,7 @@ function head(p) {
     desc,
     path,
     type = "website",
-    ogImage = "/assets/img/og-cover.png",
+    ogImage = "/assets/img/og-cover.jpg",
     noIndex = false,
     extraHead = "",
     jsonLd = null,
@@ -138,17 +184,19 @@ ${extraHead}
 
 /* ---------- header ---------- */
 export function header(active = "/") {
+  const norm = (u) => (u || "/").replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
+  const activeNorm = norm(active);
   const links = nav
     .map(
       (n) =>
-        `<a class="nav__link" href="${n.href}"${n.href === active ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`
+        `<a class="nav__link" href="${n.href}"${norm(n.href) === activeNorm ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`
     )
     .join("\n          ");
 
   const drawerLinks = nav
     .map(
       (n, i) =>
-        `<a class="drawer__link" style="--i:${i}" href="${n.href}"${n.href === active ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`
+        `<a class="drawer__link" style="--i:${i}" href="${n.href}"${norm(n.href) === activeNorm ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`
     )
     .join("\n        ");
 
@@ -260,7 +308,7 @@ export function portrait() {
               </div>
               <img class="portrait__img" src="/${doctor.portrait}"
                    alt="صورة الدكتور ياسر حسن"
-                   width="640" height="640" decoding="async" fetchpriority="high"
+                   width="1024" height="1024" decoding="async" fetchpriority="high"
                    data-portrait-img>
               <span class="portrait__wash" aria-hidden="true"></span>
             </div>

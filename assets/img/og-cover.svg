@@ -47,32 +47,32 @@
     <text x="176" y="146" font-family="IBM Plex Sans Arabic, sans-serif" font-size="26"
           letter-spacing="7" fill="#8b97a5">TAFKIR  ·  TFKIR.NET</text>
 
-    <text x="78" y="268" font-family="IBM Plex Sans Arabic, sans-serif" font-size="88" font-weight="600"
-          fill="#e9edf2">الدكتور ياسر حسن</text>
+    <text x="1122" y="268" text-anchor="end" direction="rtl" font-family="Alexandria, IBM Plex Sans Arabic, sans-serif" font-size="78" font-weight="700"
+          fill="#f0f4fb">الدكتور ياسر حسن</text>
 
-    <text x="78" y="368" font-family="IBM Plex Sans Arabic, sans-serif" font-size="54" font-weight="500"
-          fill="url(#brand)">الطب، والفكرة التي تسبقه</text>
+    <text x="1122" y="358" text-anchor="end" direction="rtl" font-family="Alexandria, IBM Plex Sans Arabic, sans-serif" font-size="52" font-weight="600"
+          fill="url(#brand)">إصلاح التفكير مفتاح كل إصلاح</text>
 
-    <text x="78" y="428" font-family="IBM Plex Sans Arabic, sans-serif" font-size="30" font-weight="300"
-          fill="#c3ccd6">التفكير الطبي · الأفكار والمقالات · المشاريع الشخصية · المحاضرات</text>
+    <text x="1122" y="420" text-anchor="end" direction="rtl" font-family="IBM Plex Sans Arabic, sans-serif" font-size="26" font-weight="400"
+          fill="#c3ccd6">منصة فكرية وتدريبية في التفكير الطبي والمنطق والحوار واللغة والنهضة</text>
 
     <!-- chips -->
-    <g font-family="IBM Plex Sans Arabic, sans-serif" font-size="22" fill="#c3ccd6">
-      <g transform="translate(78 486)">
-        <rect width="196" height="52" rx="26" fill="#ffffff" fill-opacity=".05" stroke="#4C7DFF" stroke-opacity=".35"/>
-        <text x="98" y="34" text-anchor="middle">التفكير الطبي</text>
+    <g font-family="IBM Plex Sans Arabic, sans-serif" font-size="21" fill="#e2ebff">
+      <g transform="translate(926 476)">
+        <rect width="196" height="50" rx="25" fill="#ffffff" fill-opacity=".06" stroke="#4C7DFF" stroke-opacity=".42"/>
+        <text x="98" y="33" text-anchor="middle">التفكير الطبي</text>
       </g>
-      <g transform="translate(290 486)">
-        <rect width="176" height="52" rx="26" fill="#ffffff" fill-opacity=".05" stroke="#F3B24A" stroke-opacity=".35"/>
-        <text x="88" y="34" text-anchor="middle">أفكار ومقالات</text>
+      <g transform="translate(716 476)">
+        <rect width="194" height="50" rx="25" fill="#ffffff" fill-opacity=".06" stroke="#F3B24A" stroke-opacity=".42"/>
+        <text x="97" y="33" text-anchor="middle">المنطق والحوار</text>
       </g>
-      <g transform="translate(482 486)">
-        <rect width="164" height="52" rx="26" fill="#ffffff" fill-opacity=".05" stroke="#93b4ff" stroke-opacity=".3"/>
-        <text x="82" y="34" text-anchor="middle">مشاريع</text>
+      <g transform="translate(520 476)">
+        <rect width="180" height="50" rx="25" fill="#ffffff" fill-opacity=".06" stroke="#3DD6B7" stroke-opacity=".42"/>
+        <text x="90" y="33" text-anchor="middle">اللغة والبيان</text>
       </g>
-      <g transform="translate(662 486)">
-        <rect width="164" height="52" rx="26" fill="#ffffff" fill-opacity=".05" stroke="#F3B24A" stroke-opacity=".3"/>
-        <text x="82" y="34" text-anchor="middle">محاضرات</text>
+      <g transform="translate(340 476)">
+        <rect width="164" height="50" rx="25" fill="#ffffff" fill-opacity=".06" stroke="#F3B24A" stroke-opacity=".38"/>
+        <text x="82" y="33" text-anchor="middle">النهضة والتجديد</text>
       </g>
     </g>
 

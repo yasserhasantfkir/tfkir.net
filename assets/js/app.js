@@ -56,14 +56,17 @@
         if (inView !== root.dataset.heroInView) root.dataset.heroInView = inView;
       }
 
-      // active nav item
-      var path = location.pathname.replace(/\/index\.html$/, "/");
-      if (path === "" || path === "/index.html") path = "/";
-      if (path !== last) {
-        last = path;
-        $$(".nav__link").forEach(function (a) {
-          var h = a.getAttribute("href");
-          var match = h === path || (h !== "/" && path.indexOf(h) === 0);
+      // active nav item (desktop + mobile drawer, RTL & LTR locales)
+      var path = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+      if (path === "") path = "/";
+      var cleanPath = path.replace(/\/+$/, "") || "/";
+      if (cleanPath !== last) {
+        last = cleanPath;
+        $$(".nav__link, .drawer__link").forEach(function (a) {
+          var h = (a.getAttribute("href") || "").replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+          var cleanH = h.replace(/\/+$/, "") || "/";
+          var isHome = cleanH === "/" || cleanH === "/en" || cleanH === "/tr";
+          var match = cleanH === cleanPath || (!isHome && cleanPath.indexOf(cleanH + "/") === 0);
           if (match) a.setAttribute("aria-current", "page");
           else a.removeAttribute("aria-current");
         });
@@ -283,10 +286,16 @@
     }
 
     document.addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-copy]");
+      var btn = e.target.closest("[data-copy], [data-copy-href]");
       if (!btn) return;
       e.preventDefault();
-      var val = btn.dataset.copy;
+      var val = btn.dataset.copy || "";
+      if (btn.hasAttribute("data-copy-href")) {
+        var acts = btn.closest(".hub__acts");
+        var link = acts && acts.querySelector("a[href]");
+        if (link && link.href) val = link.href.replace(/^mailto:/i, "");
+      }
+      if (!val) return;
       copyText(val).then(function () { notify(S("copiedPrefix","نُسخ: ") + val); })
         .catch(function () { notify(S("copyFailed","تعذّر النسخ — انسخ يدويًا: ") + val); });
     });
@@ -319,6 +328,8 @@
     // ملء الموضوع من ?type=
     var params = new URLSearchParams(location.search);
     var typeMap = {
+      course: "التسجيل في دورة الاضطرابات السيكوسوماتية",
+      medical: "طلب خدمة التواصل الطبي المفتوح",
       talk: "طلب محاضرة أو ورشة",
       resource: "اقتراح مصدر لصفحة الروابط",
       project: "مقترح مشروع أو فكرة",
@@ -332,12 +343,14 @@
     function validateField(input) {
       var wrap = fieldOf(input);
       if (!wrap) return true;
+      var trimmed = input.value.trim();
       var ok = input.checkValidity();
-      if (input.type === "checkbox") ok = input.checked;
-      else if (input.type === "email") ok = /^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$/.test(input.value.trim());
+      if (input.type === "checkbox") ok = !input.required || input.checked;
+      else if (!input.required && trimmed === "") ok = true;
+      else if (input.type === "email") ok = /^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$/.test(trimmed);
       else if (input.hasAttribute("minlength")) {
-        ok = input.value.trim().length >= parseInt(input.getAttribute("minlength"), 10);
-      } else ok = input.value.trim().length > 0;
+        ok = trimmed.length >= parseInt(input.getAttribute("minlength"), 10);
+      } else ok = trimmed.length > 0;
       wrap.dataset.invalid = ok ? "false" : "true";
       return ok;
     }
@@ -401,12 +414,14 @@
         return;
       }
 
+      var consentEl = $("#cf-consent");
       var data = {
         name: $("#cf-name").value.trim(),
         email: $("#cf-email").value.trim(),
         phone: $("#cf-phone").value.trim(),
         subject: (function () { var sl = $("#cf-subject"); return sl && sl.selectedIndex >= 0 ? sl.options[sl.selectedIndex].textContent.trim() : sl.value; })(),
         message: $("#cf-message").value.trim(),
+        consent: Boolean(consentEl && consentEl.checked),
       };
 
       var btnLabel = submit ? submit.innerHTML : "";
@@ -420,14 +435,20 @@
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(data),
       })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (r) {
+          return r.json().catch(function () { return null; }).then(function (j) {
+            return { ok: r.ok, status: r.status, j: j };
+          });
+        })
         .then(function (res) {
           if (res.ok && res.j && res.j.ok) {
             setStatus("ok", S("sentOk", "وصلت رسالتك بنجاح. سيُردّ عليها خلال ٢–٧ أيام عمل. شكرًا لك."));
             form.reset();
             if (counter) counter.textContent = "0";
+          } else if (res.status === 422) {
+            setStatus("err", S("fixFields", "الرجاء تصحيح الحقول المعلَّمة بالأحمر قبل الإرسال."));
           } else {
-            // لا توجد وظيفة خادم: افتح برنامج البريد كبديل آمن
+            // لا توجد وظيفة خادم مفعّلة: افتح برنامج البريد كبديل آمن
             window.location.href = buildMailto(data);
             setStatus("ok", S("mailtoAuto",
               "لم يتوفّر الإرسال التلقائي، فُتح برنامج البريد برسالتك جاهزة. اضغط <b>إرسال</b> لإتمامها."));
