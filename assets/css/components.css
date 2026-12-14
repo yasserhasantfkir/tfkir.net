@@ -42,7 +42,11 @@
   background: color-mix(in srgb, var(--lapis-500) 8%, transparent); transform: translateY(-2px);
   box-shadow: var(--sh-sm);
 }
-[data-theme="light"] .btn--ghost { background: color-mix(in srgb, var(--ink-850) 72%, transparent); }
+[data-theme="light"] .btn--ghost {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--lapis-600) 24%, var(--line-strong));
+  background: color-mix(in srgb, var(--ink-850) 82%, transparent);
+}
 .btn--quiet {
   color: var(--text-soft); padding-inline: 0.9em; border-color: transparent; background: transparent; box-shadow: none;
 }
@@ -79,6 +83,10 @@
   background: color-mix(in srgb, var(--ink-950) 78%, transparent); border-block-end-color: var(--line);
   box-shadow: 0 18px 52px -34px rgba(0, 0, 0, 0.92); backdrop-filter: blur(20px) saturate(145%);
   -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+[data-theme="dusk"] .site-header[data-stuck="true"] {
+  background: color-mix(in srgb, var(--ink-950) 84%, transparent);
+  box-shadow: 0 16px 46px -30px rgba(10, 16, 30, 0.7);
 }
 [data-theme="light"] .site-header[data-stuck="true"] {
   background: color-mix(in srgb, var(--ink-850) 86%, transparent); box-shadow: 0 14px 40px -32px rgba(22, 36, 58, 0.35);
@@ -147,9 +155,14 @@
   color: var(--danger-400); border-color: color-mix(in srgb, var(--danger-400) 42%, transparent);
   background: color-mix(in srgb, var(--danger-400) 8%, transparent);
 }
-.icon-btn .i-sun { display: none; }
+.icon-btn .i-sun,
+.icon-btn .i-dusk { display: none; }
+[data-theme="dusk"] .icon-btn .i-dusk { display: block; color: var(--amber-300); }
+[data-theme="dusk"] .icon-btn .i-moon,
+[data-theme="dusk"] .icon-btn .i-sun { display: none; }
 [data-theme="light"] .icon-btn .i-sun { display: block; }
-[data-theme="light"] .icon-btn .i-moon { display: none; }
+[data-theme="light"] .icon-btn .i-moon,
+[data-theme="light"] .icon-btn .i-dusk { display: none; }
 .nav-toggle { display: none; }
 .scroll-progress {
   position: absolute; inset-block-end: -1px; inset-inline-start: 0; z-index: 2; inline-size: 100%; block-size: 2px;
@@ -584,7 +597,7 @@ html[data-now-expired="true"] .now-chip, html[data-now-expired="true"] .now-clou
 }
 html:has(.now-cloud) .now-bubble { display: none; }
 
-/* ---------- سحابة «الآن» — أقراص دائرية مهيبة متنفّسة ومتوهّجة ---------- */
+/* ---------- سحابة «الآن» — أقراص دائرية مهيبة + مشغّل مداري تلقائي ---------- */
 
 .now-clouds {
   position: fixed;
@@ -592,12 +605,47 @@ html:has(.now-cloud) .now-bubble { display: none; }
   inset-inline-start: calc(28px + env(safe-area-inset-left, 0px));
   z-index: 95;
   display: flex;
-  align-items: center;
-  gap: 1.45rem;
+  flex-direction: column;
+  align-items: flex-start;
   overflow: visible;
   pointer-events: none;
 }
 [dir="rtl"] .now-clouds { inset-inline-start: calc(28px + env(safe-area-inset-right, 0px)); }
+
+.now-dock-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(4, 9, 20, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+}
+[data-theme="dusk"] .now-dock-scrim { background: rgba(16, 22, 36, 0.54); }
+[data-theme="light"] .now-dock-scrim { background: rgba(18, 28, 46, 0.34); }
+.now-clouds[data-dock-open="true"] .now-dock-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.now-orbs {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  overflow: visible;
+  pointer-events: none;
+}
+.now-clouds[data-now-count="3"] .now-orbs { gap: 1.1rem; }
+
+.now-launcher-wrap {
+  display: none;
+  position: relative;
+  overflow: visible;
+  pointer-events: auto;
+}
+
 .now-slot {
   display: flex; flex-direction: column; inline-size: 3cm; flex: 0 0 3cm; min-inline-size: 0;
 }
@@ -619,11 +667,12 @@ html:has(.now-cloud) .now-bubble { display: none; }
   overflow: visible;
   pointer-events: auto;
   animation: now-orb-enter 0.85s var(--ease-out) both;
-  animation-delay: calc(var(--orb-i, 0) * 200ms + 100ms);
+  animation-delay: calc(var(--orb-i, 0) * 180ms + 100ms);
 }
 
 /* ألوان متمايزة لكل خدمة وفق هوية «مشكاة» */
 .now-trigger,
+.now-launcher,
 .now-dialog {
   --nt-accent: var(--amber-300);
   --nt-accent-strong: var(--amber-400);
@@ -701,8 +750,121 @@ html:has(.now-cloud) .now-bubble { display: none; }
   --nt-icon-border: rgba(124, 235, 211, 0.46);
   --nt-icon-fg: var(--jade-300);
 }
+/* الطابع الثالث: اللازوردي السماوي الهادئ (من صميم عائلة «مشكاة» مع النحاسي العنبري والزمردي) */
+.now-trigger[data-now-tone="royal"],
+.now-dialog[data-now-tone="royal"] {
+  --nt-accent: var(--lapis-200);
+  --nt-accent-strong: var(--lapis-400);
+  --nt-accent-deep: var(--lapis-600);
+  --nt-dot: var(--lapis-300);
+  --nt-border-a: rgba(111, 151, 255, 0.64);
+  --nt-border-b: rgba(243, 178, 74, 0.24);
+  --nt-border-c: rgba(111, 151, 255, 0.3);
+  --nt-glow: rgba(76, 125, 255, 0.34);
+  --nt-glow-hi: rgba(111, 151, 255, 0.62);
+  --nt-aura-core: rgba(76, 125, 255, 0.5);
+  --nt-aura-mid: rgba(47, 97, 232, 0.3);
+  --nt-ripple: rgba(155, 185, 255, 0.62);
+  --nt-ripple-glow: rgba(76, 125, 255, 0.38);
+  --nt-rim-conic: conic-gradient(
+    from 0deg,
+    rgba(47, 97, 232, 0.2) 0deg,
+    rgba(214, 229, 255, 0.98) 54deg,
+    rgba(111, 151, 255, 0.72) 114deg,
+    rgba(47, 97, 232, 0.16) 190deg,
+    rgba(155, 185, 255, 0.9) 270deg,
+    rgba(47, 97, 232, 0.2) 360deg
+  );
+  --nt-rim-flare: conic-gradient(
+    from 90deg,
+    transparent 0deg,
+    rgba(235, 243, 255, 1) 44deg,
+    rgba(111, 151, 255, 0.86) 100deg,
+    transparent 165deg,
+    rgba(192, 211, 255, 0.94) 235deg,
+    transparent 315deg
+  );
+  --nt-surf-top: rgba(111, 151, 255, 0.22);
+  --nt-surf-bot: rgba(243, 178, 74, 0.08);
+  --nt-icon-bg: linear-gradient(145deg, rgba(111, 151, 255, 0.3), rgba(47, 97, 232, 0.14));
+  --nt-icon-border: rgba(192, 211, 255, 0.48);
+  --nt-icon-fg: var(--lapis-100);
+}
+
+/* المشغّل الرئيسي ثلاثي الأطياف (نحاسي عنبري + زمردي + لازوردي مشكاة) */
+.now-launcher {
+  --nt-accent: #ffe0a8;
+  --nt-accent-strong: var(--amber-400);
+  --nt-dot: var(--jade-400);
+  --nt-glow: rgba(76, 125, 255, 0.34);
+  --nt-glow-hi: rgba(243, 178, 74, 0.58);
+  --nt-aura-core: rgba(243, 178, 74, 0.42);
+  --nt-aura-mid: rgba(76, 125, 255, 0.34);
+  --nt-ripple: rgba(255, 214, 148, 0.62);
+  --nt-ripple-glow: rgba(111, 151, 255, 0.36);
+  --nt-rim-conic: conic-gradient(
+    from 0deg,
+    rgba(243, 178, 74, 0.96) 0deg,
+    rgba(255, 230, 170, 0.85) 60deg,
+    rgba(61, 214, 183, 0.95) 130deg,
+    rgba(111, 151, 255, 0.96) 225deg,
+    rgba(214, 229, 255, 0.88) 290deg,
+    rgba(243, 178, 74, 0.96) 360deg
+  );
+  --nt-rim-flare: conic-gradient(
+    from 45deg,
+    transparent 0deg,
+    rgba(255, 240, 200, 1) 50deg,
+    rgba(136, 242, 220, 0.92) 150deg,
+    transparent 210deg,
+    rgba(192, 211, 255, 0.98) 280deg,
+    transparent 340deg
+  );
+  --nt-surf-top: rgba(243, 178, 74, 0.18);
+  --nt-surf-bot: rgba(76, 125, 255, 0.18);
+  --nt-icon-bg: linear-gradient(145deg, rgba(243, 178, 74, 0.24), rgba(76, 125, 255, 0.2));
+  --nt-icon-border: rgba(255, 216, 150, 0.5);
+  --nt-icon-fg: #ffebc6;
+}
+
+/* ثيم الغسق الحضاري: رفع التوهّج والتباين مع إبقاء قلب الأقراص عميقًا داكنًا فتبرز كقناديل مضيئة */
+[data-theme="dusk"] .now-trigger,
+[data-theme="dusk"] .now-launcher {
+  --nt-aura-core: rgba(246, 188, 92, 0.62);
+  --nt-glow-hi: rgba(246, 188, 92, 0.72);
+  --nt-ripple: rgba(255, 220, 152, 0.72);
+}
+[data-theme="dusk"] .now-trigger[data-now-tone="medical"] {
+  --nt-aura-core: rgba(74, 224, 194, 0.58);
+  --nt-glow-hi: rgba(74, 224, 194, 0.68);
+  --nt-ripple: rgba(142, 242, 222, 0.7);
+}
+[data-theme="dusk"] .now-trigger[data-now-tone="royal"] {
+  --nt-aura-core: rgba(111, 151, 255, 0.64);
+  --nt-glow-hi: rgba(132, 170, 255, 0.74);
+  --nt-ripple: rgba(192, 214, 255, 0.72);
+}
+[data-theme="dusk"] .now-trigger__disc,
+[data-theme="dusk"] .now-launcher .now-trigger__disc {
+  background:
+    radial-gradient(110% 85% at 50% 0%, var(--nt-surf-top), transparent 62%),
+    radial-gradient(100% 80% at 50% 100%, var(--nt-surf-bot), transparent 65%),
+    radial-gradient(circle at 50% 34%, rgba(12, 21, 42, 0.96), rgba(5, 10, 22, 0.99));
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 250, 236, 0.24),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.48);
+}
+[data-theme="dusk"] .now-trigger__label,
+[data-theme="dusk"] .now-launcher .now-trigger__label {
+  color: #fcf8ef;
+}
+[data-theme="dusk"] .now-trigger__rim,
+[data-theme="dusk"] .now-launcher .now-trigger__rim {
+  box-shadow: 0 0 30px -2px var(--nt-glow-hi), 0 20px 44px -14px rgba(5, 10, 22, 0.86);
+}
 
 [data-theme="light"] .now-trigger,
+[data-theme="light"] .now-launcher,
 [data-theme="light"] .now-dialog {
   --nt-accent: var(--amber-600);
   --nt-accent-strong: var(--amber-500);
@@ -780,9 +942,64 @@ html:has(.now-cloud) .now-bubble { display: none; }
   --nt-icon-border: rgba(28, 183, 155, 0.4);
   --nt-icon-fg: var(--lapis-600);
 }
+[data-theme="light"] .now-trigger[data-now-tone="royal"],
+[data-theme="light"] .now-dialog[data-now-tone="royal"] {
+  --nt-accent: var(--lapis-700);
+  --nt-accent-strong: var(--lapis-600);
+  --nt-accent-deep: #1b3a96;
+  --nt-dot: var(--lapis-500);
+  --nt-border-a: rgba(47, 97, 232, 0.58);
+  --nt-border-b: rgba(181, 120, 22, 0.24);
+  --nt-border-c: rgba(47, 97, 232, 0.3);
+  --nt-glow: rgba(47, 97, 232, 0.24);
+  --nt-glow-hi: rgba(47, 97, 232, 0.44);
+  --nt-aura-core: rgba(76, 125, 255, 0.38);
+  --nt-aura-mid: rgba(35, 73, 184, 0.22);
+  --nt-ripple: rgba(47, 97, 232, 0.52);
+  --nt-ripple-glow: rgba(76, 125, 255, 0.28);
+  --nt-rim-conic: conic-gradient(
+    from 0deg,
+    rgba(35, 73, 184, 0.2) 0deg,
+    rgba(76, 125, 255, 0.96) 56deg,
+    rgba(35, 73, 184, 0.82) 120deg,
+    rgba(47, 97, 232, 0.16) 195deg,
+    rgba(111, 151, 255, 0.92) 275deg,
+    rgba(35, 73, 184, 0.2) 360deg
+  );
+  --nt-rim-flare: conic-gradient(
+    from 90deg,
+    transparent 0deg,
+    rgba(111, 151, 255, 1) 46deg,
+    rgba(35, 73, 184, 0.9) 102deg,
+    transparent 165deg,
+    rgba(76, 125, 255, 0.95) 235deg,
+    transparent 315deg
+  );
+  --nt-surf-top: rgba(47, 97, 232, 0.16);
+  --nt-surf-bot: rgba(181, 120, 22, 0.08);
+  --nt-icon-bg: linear-gradient(145deg, rgba(47, 97, 232, 0.2), rgba(35, 73, 184, 0.1));
+  --nt-icon-border: rgba(47, 97, 232, 0.4);
+  --nt-icon-fg: var(--lapis-700);
+}
+[data-theme="light"] .now-launcher {
+  --nt-accent: var(--lapis-700);
+  --nt-dot: var(--jade-500);
+  --nt-aura-core: rgba(181, 120, 22, 0.34);
+  --nt-aura-mid: rgba(47, 97, 232, 0.28);
+  --nt-ripple: rgba(47, 97, 232, 0.48);
+  --nt-rim-conic: conic-gradient(
+    from 0deg,
+    rgba(196, 126, 20, 0.94) 0deg,
+    rgba(24, 174, 146, 0.92) 120deg,
+    rgba(47, 97, 232, 0.95) 240deg,
+    rgba(196, 126, 20, 0.94) 360deg
+  );
+  --nt-icon-fg: var(--lapis-700);
+}
 
 /* القرص الدائري الكامل — بلا overflow: hidden كي يشع التوهّج بحرية خارج المحيط */
-.now-trigger {
+.now-trigger,
+.now-launcher {
   position: relative;
   display: block;
   inline-size: clamp(146px, 10.5vw, 162px);
@@ -803,18 +1020,140 @@ html:has(.now-cloud) .now-bubble { display: none; }
   transition: translate 0.42s var(--ease-out), scale 0.42s var(--ease-out);
   will-change: transform;
 }
-.now-orb:nth-child(2) .now-trigger { animation-delay: -2.3s; }
-.now-trigger:hover {
+@media (min-width: 961px) {
+  .now-clouds[data-now-count="3"] .now-trigger {
+    inline-size: clamp(142px, 10.2vw, 154px);
+    block-size: clamp(142px, 10.2vw, 154px);
+  }
+  .now-clouds[data-now-count="3"] .now-trigger__disc {
+    gap: 0.2rem;
+    padding: 0.54rem 0.6rem;
+  }
+  .now-clouds[data-now-count="3"] .now-trigger__icon {
+    inline-size: 34px;
+    block-size: 34px;
+    margin-block-start: 0.45rem;
+  }
+  .now-clouds[data-now-count="3"] .now-trigger__icon svg {
+    inline-size: 17px;
+    block-size: 17px;
+  }
+  .now-clouds[data-now-count="3"] .now-trigger__label {
+    font-size: 0.77rem;
+    line-height: 1.24;
+    padding-block-end: 0.1em;
+  }
+  [dir="ltr"] .now-clouds[data-now-count="3"] .now-trigger__label {
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+}
+.now-orb:nth-child(2) .now-trigger { animation-delay: -1.55s; }
+.now-orb:nth-child(3) .now-trigger { animation-delay: -3.1s; }
+.now-orb:nth-child(4) .now-trigger { animation-delay: -0.8s; }
+.now-orb:nth-child(5) .now-trigger { animation-delay: -2.4s; }
+.now-trigger:hover,
+.now-launcher:hover {
   translate: 0 -9px;
   scale: 1.07;
 }
-.now-trigger:active {
+.now-trigger:active,
+.now-launcher:active {
   translate: 0 -2px;
   scale: 0.96;
 }
 .now-trigger.is-pulsing {
   animation: now-orb-click 0.42s var(--ease-out);
 }
+
+/* شارة العدد + تبديل أيقونة الفتح/الإغلاق في المشغّل الرئيسي */
+.now-launcher__badge {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-inline-size: 24px;
+  block-size: 24px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #f3b24a, #c87b16);
+  color: #0d1322;
+  font-family: var(--font-latin);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 6px 16px -4px rgba(243, 178, 74, 0.78);
+}
+.now-launcher .now-launcher__ico-close { display: none; }
+.now-clouds[data-dock-open="true"] .now-launcher .now-launcher__ico-open { display: none; }
+.now-clouds[data-dock-open="true"] .now-launcher .now-launcher__ico-close { display: grid; }
+.now-clouds[data-dock-open="true"] .now-launcher { animation: none; translate: 0 -3px; scale: 1.04; }
+
+/* وضع المشغّل المداري التلقائي (عند 3+ على الجوال أو 4+ على أي جهاز) */
+.now-clouds[data-dock-mode="orbital"] .now-launcher-wrap { display: block; }
+.now-clouds[data-dock-mode="orbital"] .now-orbs {
+  position: relative;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-block-end: 0.95rem;
+  max-block-size: calc(100dvh - 160px);
+  padding: 16px 20px 10px 20px;
+  margin-inline: -20px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s var(--ease), visibility 0s linear 0.28s;
+}
+.now-clouds[data-dock-mode="orbital"][data-dock-open="true"] .now-orbs {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  overflow-y: auto;
+  scrollbar-width: none;
+  transition: opacity 0.28s var(--ease), visibility 0s linear 0s;
+}
+.now-clouds[data-dock-mode="orbital"][data-dock-open="true"] .now-orbs::-webkit-scrollbar { display: none; }
+.now-clouds[data-dock-mode="orbital"] .now-orb {
+  animation: none;
+  opacity: 0;
+  transform: translateY(28px) scale(0.55);
+  transition:
+    opacity 0.28s var(--ease),
+    transform 0.42s var(--ease-out);
+  transition-delay: 0ms;
+}
+.now-clouds[data-dock-mode="orbital"][data-dock-open="true"] .now-orb {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay: calc(var(--orb-i, 0) * 70ms);
+}
+/* انحناء مداري رقيق متناغم عند الفتح */
+.now-clouds[data-dock-mode="orbital"][data-dock-open="true"] .now-orb:nth-child(2) {
+  transform: translate(16px, 0) scale(1);
+}
+[dir="rtl"] .now-clouds[data-dock-mode="orbital"][data-dock-open="true"] .now-orb:nth-child(2) {
+  transform: translate(-16px, 0) scale(1);
+}
+.now-clouds[data-dock-mode="orbital"][data-dock-open="true"] .now-orb:nth-child(3) {
+  transform: translate(6px, 0) scale(1);
+}
+[dir="rtl"] .now-clouds[data-dock-mode="orbital"][data-dock-open="true"] .now-orb:nth-child(3) {
+  transform: translate(-6px, 0) scale(1);
+}
+.now-clouds[data-dock-mode="orbital"] .now-launcher {
+  inline-size: 118px;
+  block-size: 118px;
+}
+.now-clouds[data-dock-mode="orbital"] .now-trigger {
+  inline-size: 116px;
+  block-size: 116px;
+}
+.now-clouds[data-dock-mode="orbital"] .now-trigger__hint { display: none; }
 
 /* 1) هالة التوهّج المتنفّسة خلف المحيط الخارجي للدائرة */
 .now-trigger__aura {
@@ -829,8 +1168,10 @@ html:has(.now-cloud) .now-bubble { display: none; }
   animation: now-aura-breathe 4.6s ease-in-out infinite;
   transition: opacity 0.4s var(--ease), filter 0.4s var(--ease), transform 0.45s var(--ease-out);
 }
-.now-orb:nth-child(2) .now-trigger__aura { animation-delay: -2.3s; }
-.now-trigger:hover .now-trigger__aura {
+.now-orb:nth-child(2) .now-trigger__aura { animation-delay: -1.55s; }
+.now-orb:nth-child(3) .now-trigger__aura { animation-delay: -3.1s; }
+.now-trigger:hover .now-trigger__aura,
+.now-launcher:hover .now-trigger__aura {
   opacity: 1;
   filter: blur(22px);
   transform: scale(1.22);
@@ -849,9 +1190,12 @@ html:has(.now-cloud) .now-bubble { display: none; }
   animation: now-aura-ripple 4s ease-out infinite;
 }
 .now-trigger__ripple--2 { animation-delay: -2s; }
-.now-orb:nth-child(2) .now-trigger__ripple--1 { animation-delay: -1s; }
-.now-orb:nth-child(2) .now-trigger__ripple--2 { animation-delay: -3s; }
-.now-trigger:hover .now-trigger__ripple {
+.now-orb:nth-child(2) .now-trigger__ripple--1 { animation-delay: -1.3s; }
+.now-orb:nth-child(2) .now-trigger__ripple--2 { animation-delay: -3.3s; }
+.now-orb:nth-child(3) .now-trigger__ripple--1 { animation-delay: -0.65s; }
+.now-orb:nth-child(3) .now-trigger__ripple--2 { animation-delay: -2.65s; }
+.now-trigger:hover .now-trigger__ripple,
+.now-launcher:hover .now-trigger__ripple {
   border-color: var(--nt-accent);
   box-shadow: 0 0 24px 3px var(--nt-glow-hi);
 }
@@ -870,10 +1214,12 @@ html:has(.now-cloud) .now-bubble { display: none; }
 [data-theme="light"] .now-trigger__rim {
   box-shadow: 0 0 22px -6px var(--nt-glow-hi), 0 18px 38px -18px rgba(22, 36, 58, 0.3);
 }
-.now-trigger:hover .now-trigger__rim {
+.now-trigger:hover .now-trigger__rim,
+.now-launcher:hover .now-trigger__rim {
   box-shadow: 0 0 36px -2px var(--nt-glow-hi), 0 24px 48px -14px rgba(0, 0, 0, 0.8);
 }
-[data-theme="light"] .now-trigger:hover .now-trigger__rim {
+[data-theme="light"] .now-trigger:hover .now-trigger__rim,
+[data-theme="light"] .now-launcher:hover .now-trigger__rim {
   box-shadow: 0 0 34px -4px var(--nt-glow-hi), 0 24px 46px -16px rgba(22, 36, 58, 0.36);
 }
 .now-trigger__rim::before,
@@ -891,6 +1237,10 @@ html:has(.now-cloud) .now-bubble { display: none; }
   animation-direction: reverse;
   animation-duration: 9s;
 }
+.now-orb:nth-child(3) .now-trigger__rim::before {
+  animation-duration: 7.2s;
+  animation-delay: -2.4s;
+}
 /* طبقة تسارع وتوهّج الإطار عند تمرير المؤشر بلا أي قفزة زاوية */
 .now-trigger__rim::after {
   background: var(--nt-rim-flare);
@@ -899,7 +1249,8 @@ html:has(.now-cloud) .now-bubble { display: none; }
   transition: opacity 0.35s var(--ease);
 }
 .now-orb:nth-child(2) .now-trigger__rim::after { animation-direction: reverse; }
-.now-trigger:hover .now-trigger__rim::after { opacity: 1; }
+.now-trigger:hover .now-trigger__rim::after,
+.now-launcher:hover .now-trigger__rim::after { opacity: 1; }
 
 /* 4) موجة الصدمة اللحظية عند النقر (Click Pulse / Shockwave) */
 .now-trigger__shock {
@@ -964,7 +1315,8 @@ html:has(.now-cloud) .now-bubble { display: none; }
 [data-theme="light"] .now-trigger__sheen {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
 }
-.now-trigger:hover .now-trigger__sheen {
+.now-trigger:hover .now-trigger__sheen,
+.now-launcher:hover .now-trigger__sheen {
   transform: translateX(310%) skewX(-22deg);
 }
 
@@ -1002,7 +1354,8 @@ html:has(.now-cloud) .now-bubble { display: none; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px -8px var(--nt-glow-hi);
   transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
 }
-.now-trigger:hover .now-trigger__icon {
+.now-trigger:hover .now-trigger__icon,
+.now-launcher:hover .now-trigger__icon {
   transform: scale(1.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 26px -6px var(--nt-glow-hi);
 }
@@ -1014,6 +1367,7 @@ html:has(.now-cloud) .now-bubble { display: none; }
   font-size: 0.83rem;
   font-weight: 600;
   line-height: 1.24;
+  padding-block-end: 0.08em;
   max-inline-size: 94%;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -1437,6 +1791,20 @@ html:has(.now-cloud) .now-bubble { display: none; }
     inset 0 1px 0 rgba(255, 255, 255, 0.34),
     0 22px 48px -16px rgba(28, 183, 155, 0.82);
 }
+.now-dialog[data-now-tone="royal"] .now-dialog__cta {
+  color: #fff;
+  background: linear-gradient(120deg, #2149b8 0%, #3768eb 52%, #6f97ff 100%);
+  border-color: rgba(192, 211, 255, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 18px 40px -18px rgba(47, 97, 232, 0.84);
+}
+.now-dialog[data-now-tone="royal"] .now-dialog__cta:hover {
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 22px 48px -16px rgba(76, 125, 255, 0.9);
+}
 .now-dialog__cta-arrow {
   inline-size: 16px;
   block-size: 16px;
@@ -1449,6 +1817,17 @@ html:has(.now-cloud) .now-bubble { display: none; }
 .now-dialog__dismiss { min-block-size: 3.25rem; padding-inline: 1.35rem; }
 .now-dialog__note { margin-block-start: 1.1rem; color: var(--faint); font-size: var(--fs-xs); line-height: 1.7; }
 
+[data-theme="dusk"] .now-dialog__panel {
+  background:
+    radial-gradient(110% 75% at 96% 0%, var(--nt-surf-top), transparent 58%) padding-box,
+    radial-gradient(90% 65% at 4% 100%, var(--nt-surf-bot), transparent 62%) padding-box,
+    linear-gradient(165deg, rgba(20, 29, 48, 0.97), rgba(11, 18, 34, 0.99)) padding-box,
+    linear-gradient(135deg, var(--nt-border-a), var(--nt-border-b) 48%, var(--nt-border-c)) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.16),
+    0 50px 120px -36px rgba(6, 11, 24, 0.9),
+    0 0 92px -24px var(--nt-glow-hi);
+}
 [data-theme="light"] .now-dialog__panel {
   background:
     radial-gradient(110% 75% at 96% 0%, var(--nt-surf-top), transparent 58%) padding-box,
@@ -1474,6 +1853,10 @@ html:has(.now-cloud) .now-bubble { display: none; }
 [data-theme="light"] .now-dialog[data-now-tone="medical"] .now-dialog__cta {
   color: #fff;
   background: linear-gradient(120deg, #2149b8 0%, #2d62d9 52%, #189c86 100%);
+}
+[data-theme="light"] .now-dialog[data-now-tone="royal"] .now-dialog__cta {
+  color: #fff;
+  background: linear-gradient(120deg, #1b3d9e 0%, #2d5bd1 52%, #4c7dff 100%);
 }
 @keyframes now-dialog-in {
   0% {
@@ -1721,7 +2104,7 @@ html:has(.now-cloud) .now-bubble { display: none; }
 
 /* ---------- حلقات التركيز ---------- */
 
-.btn:focus-visible, .tlink:focus-visible, .icon-btn:focus-visible, .nav__link:focus-visible, .now-chip:focus-visible, .now-trigger:focus-visible, .drawer__link:focus-visible, .chip:focus-visible, .lang-switch__btn:focus-visible, .acc__btn:focus-visible, .now-cloud__close:focus-visible, .now-dialog__close:focus-visible, .now-bubble:focus-visible, .hero__now:focus-visible {
+.btn:focus-visible, .tlink:focus-visible, .icon-btn:focus-visible, .nav__link:focus-visible, .now-chip:focus-visible, .now-trigger:focus-visible, .now-launcher:focus-visible, .drawer__link:focus-visible, .chip:focus-visible, .lang-switch__btn:focus-visible, .acc__btn:focus-visible, .now-cloud__close:focus-visible, .now-dialog__close:focus-visible, .now-bubble:focus-visible, .hero__now:focus-visible {
   outline: 2px solid var(--lapis-400); outline-offset: 3px;
 }
 
@@ -1739,16 +2122,50 @@ html:has(.now-cloud) .now-bubble { display: none; }
 @media (max-width: 1023px) {
   .now-chip { display: none; }
 }
+@media (max-width: 960px) {
+  /* تفعيل المشغّل المداري تلقائياً عبر CSS من أول لحظة (بلا وميض) عند 3 خدمات فأكثر */
+  .now-clouds[data-now-count]:not([data-now-count="1"]):not([data-now-count="2"]) .now-launcher-wrap {
+    display: block;
+  }
+  .now-clouds[data-now-count]:not([data-now-count="1"]):not([data-now-count="2"]) .now-orbs {
+    position: relative;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-block-end: 0.85rem;
+    max-block-size: calc(100dvh - 150px);
+    padding: 16px 20px 8px 20px;
+    margin-inline: -20px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .now-clouds[data-now-count]:not([data-now-count="1"]):not([data-now-count="2"])[data-dock-open="true"] .now-orbs {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .now-clouds[data-now-count]:not([data-now-count="1"]):not([data-now-count="2"]) .now-launcher {
+    inline-size: clamp(92px, 24vw, 106px);
+    block-size: clamp(92px, 24vw, 106px);
+  }
+  .now-clouds[data-now-count]:not([data-now-count="1"]):not([data-now-count="2"]) .now-trigger {
+    inline-size: clamp(96px, 25vw, 108px);
+    block-size: clamp(96px, 25vw, 108px);
+  }
+}
 @media (max-width: 900px) {
   .now-ribbon { grid-template-columns: minmax(0, 1fr); }
   .now-ribbon__side { align-items: flex-start; }
   .footer-top { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-  .now-clouds { gap: 1.05rem; }
-  .now-trigger { inline-size: clamp(124px, 15vw, 142px); block-size: clamp(124px, 15vw, 142px); }
-  .now-trigger__disc { gap: 0.28rem; padding: 0.62rem; }
-  .now-trigger__icon { inline-size: 36px; block-size: 36px; margin-block-start: 0.35rem; }
-  .now-trigger__icon svg { inline-size: 18px; block-size: 18px; }
-  .now-trigger__label { font-size: 0.78rem; }
+  .now-orbs { gap: 1rem; }
+  .now-trigger { inline-size: clamp(120px, 15vw, 138px); block-size: clamp(120px, 15vw, 138px); }
+  .now-trigger__disc { gap: 0.24rem; padding: 0.58rem; }
+  .now-trigger__icon { inline-size: 34px; block-size: 34px; margin-block-start: 0.35rem; }
+  .now-trigger__icon svg { inline-size: 17px; block-size: 17px; }
+  .now-trigger__label { font-size: 0.76rem; }
 }
 @media (max-width: 760px) {
   .drawer__panel { inline-size: min(380px, 92vw); }
@@ -1758,12 +2175,13 @@ html:has(.now-cloud) .now-bubble { display: none; }
   .now-clouds {
     inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
     inset-inline-start: calc(16px + env(safe-area-inset-left, 0px));
-    gap: 0.85rem;
   }
   [dir="rtl"] .now-clouds { inset-inline-start: calc(16px + env(safe-area-inset-right, 0px)); }
-  .now-trigger {
-    inline-size: clamp(98px, 26.5vw, 110px);
-    block-size: clamp(98px, 26.5vw, 110px);
+  .now-orbs { gap: 0.85rem; }
+  .now-trigger,
+  .now-launcher {
+    inline-size: clamp(94px, 25.5vw, 106px);
+    block-size: clamp(94px, 25.5vw, 106px);
   }
   .now-trigger__aura { inset: -14px; filter: blur(13px); }
   .now-trigger__disc { gap: 0.18rem; padding: 0.48rem 0.4rem; }
@@ -1774,6 +2192,7 @@ html:has(.now-cloud) .now-bubble { display: none; }
   .now-trigger__label { font-size: 0.62rem; line-height: 1.2; max-inline-size: 96%; }
   [dir="ltr"] .now-trigger__label { font-size: 0.59rem; line-height: 1.18; }
   .now-trigger__hint { display: none; }
+  .now-launcher__badge { min-inline-size: 22px; block-size: 22px; font-size: 0.68rem; }
   .to-top { inset-block-end: calc(20px + env(safe-area-inset-bottom, 0px)); }
   .now-cloud__close { inline-size: 1.35rem; block-size: 1.35rem; }
   .now-dialog__panel { padding: 1.35rem 1.2rem; }
@@ -1803,17 +2222,19 @@ html:has(.now-cloud) .now-bubble { display: none; }
   .card__index { font-size: 2.8rem; }
 }
 @media (max-width: 380px) {
-  .now-clouds { gap: 0.65rem; }
-  .now-trigger { inline-size: 96px; block-size: 96px; }
-  .now-trigger__icon { inline-size: 28px; block-size: 28px; }
-  .now-trigger__icon svg { inline-size: 15px; block-size: 15px; }
-  .now-trigger__label { font-size: 0.65rem; }
+  .now-orbs { gap: 0.65rem; }
+  .now-trigger,
+  .now-launcher { inline-size: 92px; block-size: 92px; }
+  .now-trigger__icon { inline-size: 26px; block-size: 26px; }
+  .now-trigger__icon svg { inline-size: 14px; block-size: 14px; }
+  .now-trigger__label { font-size: 0.62rem; }
 }
 @media (max-height: 560px) {
   .now-clouds { inset-block-end: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .now-cloud { padding: 0.55rem; }
   .now-cloud__text { display: none; }
-  .now-trigger { inline-size: 104px; block-size: 104px; }
+  .now-trigger,
+  .now-launcher { inline-size: 98px; block-size: 98px; }
   .now-trigger__hint { display: none; }
 }
 
@@ -1823,6 +2244,7 @@ html:has(.now-cloud) .now-bubble { display: none; }
   .now-live-dot, .now-chip__dot, .now-bubble__dot, .pulse-dot { animation: none; }
   .now-orb,
   .now-trigger,
+  .now-launcher,
   .now-trigger__aura,
   .now-trigger__ripple,
   .now-trigger__rim::before,
@@ -1840,12 +2262,14 @@ html:has(.now-cloud) .now-bubble { display: none; }
   .now-dialog[data-closing="true"] .now-dialog__panel,
   .now-dialog[data-closing="true"]::backdrop { animation: none !important; }
   .now-trigger__ripple, .now-trigger__sheen { display: none; }
-  .now-trigger:hover { translate: none; scale: 1; }
+  .now-trigger:hover, .now-launcher:hover { translate: none; scale: 1; }
+  .now-clouds[data-dock-mode="orbital"] .now-orb { transition: none; transform: none; }
   .btn:hover, .icon-btn:hover, .social:hover, .card:hover, .hero__now:hover, .now-chip:hover, .now-bubble:hover,
   .now-dialog__meta li:hover, .now-dialog__module:hover {
     transform: none;
   }
   .now-trigger:hover .now-trigger__icon,
+  .now-launcher:hover .now-trigger__icon,
   .now-trigger:hover .now-trigger__arrow,
   .now-dialog__meta li:hover .now-dialog__meta-ico,
   .now-dialog__cta:hover .now-dialog__cta-arrow { transform: none; }

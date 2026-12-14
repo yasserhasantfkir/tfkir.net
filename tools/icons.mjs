@@ -7,6 +7,7 @@ const P = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="curre
 export const icons = {
   /* ---- brand / ui ---- */
   moon: P('<path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a6.8 6.8 0 0 0 11.1 11.1Z"/>'),
+  dusk: P('<path d="M12 4v2.2M5.6 7.4l1.5 1.5M18.4 7.4l-1.5 1.5M3.5 15h17M6.5 18.5h11"/><path d="M7.5 15a4.5 4.5 0 0 1 9 0"/>'),
   sun: P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   menu: P('<path d="M3.5 7h17M3.5 12h17M3.5 17h17"/>'),
   close: P('<path d="M6 6l12 12M18 6L6 18"/>'),

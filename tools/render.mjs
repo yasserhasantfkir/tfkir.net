@@ -26,13 +26,14 @@ const nowItems = now.items || [];
 const brandMark = (extra = "") =>
   `<span class="brand__mark${extra ? ` ${extra}` : ""}" aria-hidden="true"><img class="brand__mark-img" src="/assets/img/logo-mark-sm.png" alt="" width="44" height="44" decoding="async" data-no-translate></span>`;
 
-const nowTone = (item, i) => item.tone || (i === 0 ? "amber" : "medical");
+const nowTone = (item, i) => item.tone || (i === 0 ? "amber" : i === 1 ? "medical" : "royal");
 
 function nowClouds() {
   if (!nowItems.length) return "";
+  const count = nowItems.length;
   const buttons = nowItems
     .map((item, i) => {
-      const iconName = item.icon || (i === 0 ? "spark" : "stethoscope");
+      const iconName = item.icon || (i === 0 ? "spark" : i === 1 ? "stethoscope" : "brain");
       const tone = nowTone(item, i);
       return `<div class="now-orb" style="--orb-i:${i}">
   <button class="now-trigger" type="button" data-now-open data-now-target="now-dialog-${i}" data-now-tone="${esc(tone)}" aria-haspopup="dialog" aria-label="${esc(item.title)}" title="${esc(item.title)}">
@@ -56,15 +57,39 @@ function nowClouds() {
     })
     .join("\n");
 
-  return `<aside class="now-clouds" id="now-clouds" aria-label="الخدمات الحالية النشطة">
+  const launcher =
+    count >= 3
+      ? `<div class="now-launcher-wrap">
+  <button class="now-launcher" type="button" data-now-launcher aria-expanded="false" aria-controls="now-orbs" aria-label="الخدمات الحالية النشطة" title="الخدمات الحالية النشطة">
+    <span class="now-trigger__aura" aria-hidden="true"></span>
+    <span class="now-trigger__ripple now-trigger__ripple--1" aria-hidden="true"></span>
+    <span class="now-trigger__ripple now-trigger__ripple--2" aria-hidden="true"></span>
+    <span class="now-trigger__rim" aria-hidden="true"></span>
+    <span class="now-launcher__badge" aria-hidden="true" data-no-translate>${count}</span>
+    <span class="now-trigger__disc">
+      <span class="now-trigger__sheen" aria-hidden="true"></span>
+      <span class="now-trigger__status" aria-hidden="true"><span class="now-live-dot"></span></span>
+      <span class="now-trigger__icon now-launcher__ico-open" aria-hidden="true">${icon("layers")}</span>
+      <span class="now-trigger__icon now-launcher__ico-close" aria-hidden="true">${icon("close")}</span>
+      <span class="now-trigger__label">الخدمات النشطة</span>
+    </span>
+  </button>
+</div>`
+      : "";
+
+  return `<aside class="now-clouds" id="now-clouds" data-now-count="${count}" data-dock-open="false" aria-label="الخدمات الحالية النشطة">
+<div class="now-dock-scrim" data-now-dock-close aria-hidden="true"></div>
+<div class="now-orbs" id="now-orbs">
 ${buttons}
+</div>
+${launcher}
 </aside>`;
 }
 
 function nowDialogs() {
   return nowItems
     .map((item, i) => {
-      const iconName = item.icon || (i === 0 ? "spark" : "stethoscope");
+      const iconName = item.icon || (i === 0 ? "spark" : i === 1 ? "stethoscope" : "brain");
       const tone = nowTone(item, i);
       const meta = (item.meta || [])
         .map(
@@ -138,8 +163,7 @@ function head(p) {
 <meta name="description" content="${esc(desc)}">
 <meta name="author" content="${esc(doctor.nameAr)}">
 <meta name="keywords" content="Dr. Yasser Hassan, tfkir.net, tıbbî düşünce, medical thinking, mantık, argümantasyon, dil, تفكير طبي, منطق, حِجاج">
-<meta name="theme-color" content="${site.themeColor}" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="${site.themeColor}">
 <meta name="color-scheme" content="dark light">
 <link rel="canonical" href="${esc(url)}">
 <link rel="alternate" hreflang="ar" href="${esc(url)}">
@@ -174,8 +198,8 @@ ${noIndex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <link rel="stylesheet" href="/assets/css/components.css">
 <link rel="stylesheet" href="/assets/css/pages.css">
 <script>
-/* منع وميض السمة الفاتحة */
-(function(){try{var t=localStorage.getItem('tfkir-theme');if(t){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+/* منع وميض السمة (داكن / غسق / فاتح) */
+(function(){try{var t=localStorage.getItem('tfkir-theme');var c={dark:'#0b1530',dusk:'#232c40',light:'#f7f3ea'};if(t&&c[t]){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c[t]);}}catch(e){}})();
 </script>
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2)}</script>` : ""}
 ${extraHead}
@@ -218,8 +242,8 @@ export function header(active = "/") {
 
     <div class="header-actions">
       <div class="lang-switch" role="group" aria-label="Language" data-lang-switch></div>
-      <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل السمة" title="تبديل السمة الفاتحة/الداكنة">
-        ${icon("moon", "i-moon")}${icon("sun", "i-sun")}
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل السمة" title="تبديل السمة (داكن / غسق / فاتح)">
+        ${icon("moon", "i-moon")}${icon("dusk", "i-dusk")}${icon("sun", "i-sun")}
       </button>
       <a class="btn btn--primary btn--sm" href="/contact">${icon("message")}<span>تواصل</span></a>
       <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="drawer" aria-haspopup="dialog">

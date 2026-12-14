@@ -9,6 +9,21 @@
   "tr": "Koyu temayı etkinleştir",
   "en": "Switch to dark theme"
  },
+ "themeDark": {
+  "ar": "التبديل إلى السمة الداكنة",
+  "tr": "Koyu temaya geç",
+  "en": "Switch to dark theme"
+ },
+ "themeDusk": {
+  "ar": "التبديل إلى سمة الغسق الحضاري",
+  "tr": "Alacakaranlık temasına geç",
+  "en": "Switch to dusk theme"
+ },
+ "themeLight": {
+  "ar": "التبديل إلى السمة الفاتحة",
+  "tr": "Açık temaya geç",
+  "en": "Switch to light theme"
+ },
  "copiedPrefix": {
   "ar": "نُسخ: ",
   "tr": "Kopyalandı: ",

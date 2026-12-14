@@ -194,6 +194,7 @@ ${ctaBand()}`;
   return layout({
     active: "/",
     path: "/",
+    bodyAttrs: ' class="page-home"',
     title: site.tagline,
     desc: D.subtitle,
     body,
@@ -660,6 +661,7 @@ export function contactPage() {
     "رسالة عامة",
     "التسجيل في دورة الاضطرابات السيكوسوماتية",
     "طلب خدمة التواصل الطبي المفتوح",
+    "طلب خدمة الاستشارات التفكيرية",
     "طلب محاضرة أو ورشة",
     "مقترح مشروع أو فكرة",
     "اقتراح مصدر لصفحة الروابط",

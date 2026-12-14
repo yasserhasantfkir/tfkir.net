@@ -93,7 +93,7 @@
   --amber-a30: color-mix(in srgb, var(--amber-400) 30%, transparent);
 
   /* Gradients */
-  --grad-brand: linear-gradient(112deg, #a9c4ff 0%, var(--lapis-500) 48%, var(--amber-400) 118%);
+  --grad-brand: linear-gradient(112deg, #c6d8ff 0%, #6f97ff 46%, #f5bc5a 100%);
   --grad-primary: linear-gradient(115deg, var(--lapis-600) 0%, var(--lapis-500) 52%, #7aa2ff 100%);
   --grad-amber: linear-gradient(115deg, var(--amber-300) 0%, var(--amber-400) 48%, #e78c2c 100%);
   --grad-brand-soft: linear-gradient(120deg, rgba(76, 125, 255, 0.16), rgba(243, 178, 74, 0.1));
@@ -149,6 +149,51 @@
   color-scheme: dark;
 }
 
+/* ---------- Dusk theme — الغسق الحضاري ---------- */
+[data-theme="dusk"] {
+  --ink-950: #232c40;
+  --ink-900: #283349;
+  --ink-850: #2e3b54;
+  --ink-800: #34435f;
+  --ink-750: #3c4d6c;
+  --ink-700: #45587a;
+  --ink-600: #556a90;
+  --ink-500: #6b81a9;
+  --line: rgba(247, 236, 212, 0.14);
+  --line-strong: rgba(247, 236, 212, 0.24);
+  --text: #fbf6eb;
+  --text-soft: #e6decb;
+  --muted: #c2cbdc;
+  --faint: #9aa7bf;
+  --surface: rgba(251, 246, 235, 0.065);
+  --surface-2: rgba(251, 246, 235, 0.105);
+  --surface-3: rgba(251, 246, 235, 0.155);
+  --accent: #9bbaff;
+  --accent-2: #ffd084;
+  --teal-100: #e9f0ff;
+  --teal-300: #aec7ff;
+  --teal-400: #87acff;
+  --teal-500: #5c89ff;
+  --teal-600: #3f6ef0;
+  --teal-700: #2d55c8;
+  --brass-100: #fff5df;
+  --brass-300: #ffd691;
+  --brass-400: #f6bc5c;
+  --brass-500: #e7a135;
+  --brass-600: #c4821b;
+  --grad-brand: linear-gradient(112deg, #fff5df 0%, #a8c5ff 44%, #ffd07a 100%);
+  --grad-primary: linear-gradient(115deg, #3b6be8 0%, #5c89ff 52%, #8fb4ff 100%);
+  --grad-amber: linear-gradient(115deg, #ffe0a3 0%, #f5bc5a 48%, #e49430 100%);
+  --grad-brand-soft: linear-gradient(120deg, rgba(114, 154, 255, 0.18), rgba(246, 188, 92, 0.14));
+  --grad-surface: linear-gradient(165deg, rgba(255, 249, 236, 0.09), rgba(255, 249, 236, 0.025));
+  --grad-fade-x: linear-gradient(90deg, transparent, #2e3b54 82%);
+  --sh-sm: 0 2px 4px rgba(10, 16, 30, 0.25), 0 12px 28px -18px rgba(10, 16, 30, 0.5);
+  --sh-md: 0 22px 54px -28px rgba(10, 16, 30, 0.62);
+  --sh-lg: 0 42px 96px -44px rgba(10, 16, 30, 0.72);
+  --sh-glow: 0 0 0 1px rgba(135, 172, 255, 0.26), 0 28px 72px -34px rgba(76, 125, 255, 0.44);
+  color-scheme: dark;
+}
+
 /* ---------- Light theme — ورقٌ دافئ ---------- */
 [data-theme="light"] {
   --ink-950: #f7f3ea;
@@ -177,7 +222,7 @@
   --brass-400: #a86c0c;
   --brass-300: #8d5a0b;
   --brass-600: #7a4e09;
-  --grad-brand: linear-gradient(112deg, #2349b8 0%, #2f63d9 50%, #b57816 118%);
+  --grad-brand: linear-gradient(112deg, #16337d 0%, #2b59cc 48%, #a66608 100%);
   --grad-primary: linear-gradient(115deg, #2349b8 0%, #2f63d9 55%, #4c7dff 100%);
   --grad-amber: linear-gradient(115deg, #b57816 0%, #c8871c 55%, #a86c0c 100%);
   --grad-brand-soft: linear-gradient(120deg, rgba(47, 99, 217, 0.1), rgba(201, 135, 28, 0.09));
@@ -235,6 +280,13 @@ body::before {
     radial-gradient(1100px 800px at 50% 110%, rgba(76, 125, 255, 0.09), transparent 66%),
     var(--bg);
 }
+[data-theme="dusk"] body::before {
+  background:
+    radial-gradient(960px 680px at 88% -10%, rgba(124, 162, 255, 0.22), transparent 62%),
+    radial-gradient(840px 580px at 4% 12%, rgba(246, 188, 92, 0.17), transparent 60%),
+    radial-gradient(1060px 760px at 52% 112%, rgba(154, 120, 255, 0.12), transparent 64%),
+    var(--bg);
+}
 [data-theme="light"] body::before {
   background:
     radial-gradient(980px 700px at 88% -12%, rgba(47, 99, 217, 0.12), transparent 62%),
@@ -254,6 +306,7 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 9s steps(6) infinite;
 }
+[data-theme="dusk"] body::after { opacity: 0.018; }
 [data-theme="light"] body::after { opacity: 0.014; }
 
 @keyframes grain {
@@ -304,6 +357,8 @@ hr {
   border-radius: 99px;
   border: 3px solid var(--ink-900);
 }
+[data-theme="dusk"] ::-webkit-scrollbar-track { background: #263046; }
+[data-theme="dusk"] ::-webkit-scrollbar-thumb { border-color: #263046; }
 [data-theme="light"] ::-webkit-scrollbar-track { background: #f0eadf; }
 [data-theme="light"] ::-webkit-scrollbar-thumb { border-color: #f0eadf; }
 
@@ -380,6 +435,11 @@ strong, b { font-weight: 600; color: var(--text); }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-fill-color: transparent;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .mark {

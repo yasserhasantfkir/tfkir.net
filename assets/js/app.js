@@ -12,18 +12,44 @@
   var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------------------------------------------------
-     1) السمة (فاتحة / داكنة)
+     1) السمة (داكن ← غسق حضاري ← فاتح)
      --------------------------------------------------------- */
   var THEME_KEY = "tfkir-theme";
+  var THEMES = ["dark", "dusk", "light"];
+  var THEME_COLORS = { dark: "#0b1530", dusk: "#232c40", light: "#f7f3ea" };
+  function syncThemeMeta(theme) {
+    var col = THEME_COLORS[theme] || THEME_COLORS.dark;
+    $$('meta[name="theme-color"]').forEach(function (m) {
+      if (!m.hasAttribute("media")) m.setAttribute("content", col);
+    });
+  }
+  function syncThemeBtn(btn, current) {
+    var idx = THEMES.indexOf(current);
+    var next = THEMES[(idx + 1) % THEMES.length];
+    var labels = {
+      dark: S("themeDark", "التبديل إلى السمة الداكنة"),
+      dusk: S("themeDusk", "التبديل إلى سمة الغسق الحضاري"),
+      light: S("themeLight", "التبديل إلى السمة الفاتحة"),
+    };
+    btn.setAttribute("aria-label", labels[next] || labels.light);
+    btn.setAttribute("title", labels[next] || labels.light);
+  }
   function initTheme() {
     var root = document.documentElement;
     var btn = $("#theme-toggle");
+    var cur = root.getAttribute("data-theme") || "dark";
+    if (THEMES.indexOf(cur) === -1) cur = "dark";
+    syncThemeMeta(cur);
     if (!btn) return;
+    syncThemeBtn(btn, cur);
     btn.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      var now = root.getAttribute("data-theme") || "dark";
+      var idx = THEMES.indexOf(now);
+      var next = THEMES[(idx + 1) % THEMES.length];
       root.setAttribute("data-theme", next);
+      syncThemeMeta(next);
+      syncThemeBtn(btn, next);
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-      btn.setAttribute("aria-label", next === "dark" ? S("themeOn","تفعيل السمة الفاتحة") : S("themeOff","تفعيل السمة الداكنة"));
     });
   }
 
@@ -330,6 +356,7 @@
     var typeMap = {
       course: "التسجيل في دورة الاضطرابات السيكوسوماتية",
       medical: "طلب خدمة التواصل الطبي المفتوح",
+      consulting: "طلب خدمة الاستشارات التفكيرية",
       talk: "طلب محاضرة أو ورشة",
       resource: "اقتراح مصدر لصفحة الروابط",
       project: "مقترح مشروع أو فكرة",

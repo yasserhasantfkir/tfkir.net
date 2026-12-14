@@ -571,6 +571,13 @@
   box-shadow: inset 0 1px 0 rgba(255, 236, 198, 0.22), inset 0 -1px 0 rgba(76, 125, 255, 0.14);
   transition: opacity 0.4s var(--ease);
 }
+[data-theme="dusk"] .portrait__wash {
+  background:
+    linear-gradient(180deg, rgba(16, 22, 36, 0.06) 0%, transparent 28%, transparent 64%, rgba(20, 27, 42, 0.42) 100%),
+    linear-gradient(to left, color-mix(in srgb, var(--lapis-500) 12%, transparent), transparent 46%),
+    radial-gradient(78% 54% at 80% 10%, color-mix(in srgb, var(--amber-400) 16%, transparent), transparent 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 206, 0.28), inset 0 -1px 0 rgba(124, 162, 255, 0.16);
+}
 [data-theme="light"] .portrait__wash {
   background:
     linear-gradient(180deg, rgba(24, 18, 12, 0.04) 0%, transparent 28%, transparent 68%, rgba(20, 16, 12, 0.24) 100%),
@@ -703,6 +710,47 @@
 /* Background motion only while the hero is visible */
 .js-ready[data-hero-in-view="false"] .blob,
 .js-ready[data-hero-in-view="false"] .portrait__ring { animation-play-state: paused; }
+
+/* ---------- Homepage unified gradient headings ---------- */
+.page-home .hero__title .split-line,
+.page-home .hero__note-title,
+.page-home #intro h2,
+.page-home #intro .card__title,
+.page-home #domains .sect-head h2,
+.page-home #domains .card__title,
+.page-home #linguistic-theory h2,
+.page-home .cta-band__title {
+  background: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding-block: 0.09em;
+  margin-block-end: -0.09em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.page-home #intro .card__title {
+  overflow-wrap: anywhere;
+}
+.page-home .hero__title .split-line .gradient-text,
+.page-home #domains .sect-head h2 .gradient-text,
+.page-home #linguistic-theory h2 .gradient-text {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+  -webkit-text-fill-color: inherit;
+  padding-block: 0;
+  margin-block: 0;
+}
+.page-home #domains .sect-head h2,
+.page-home #linguistic-theory h2,
+.page-home .cta-band__title {
+  margin-inline: auto;
+}
 
 /* ---------- Marquee ---------- */
 .marquee {

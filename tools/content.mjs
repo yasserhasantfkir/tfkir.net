@@ -47,6 +47,17 @@ export const now = {
       cta: "اطلب الخدمة",
       icon: "stethoscope",
     },
+    {
+      id: "thinking-consulting",
+      tone: "royal",
+      title: "خدمة الاستشارات التفكيرية",
+      shortTitle: "الاستشارات التفكيرية",
+      desc: "حلول جميع المشكلات من بوابة التفكير ومهاراته وطرح أخطائه",
+      meta: [],
+      href: "/contact?type=consulting",
+      cta: "اطلب استشارة",
+      icon: "brain",
+    },
   ],
 };
 
